@@ -4,9 +4,15 @@
 //   <total lines>\n<distinct lines>\n<most repeated line> <count>\n
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const inName = readdirSync("/input").find((f) => f.endsWith(".in"))!;
+// The harness mounts the case at /input and /output in its sandbox and
+// tells the entry where they are on the host through these variables
+// (the process driver points them at host temp dirs instead).
+const inputDir = process.env.MAKEFUN_INPUT_DIR ?? "/input";
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+const inName = readdirSync(inputDir).find((f) => f.endsWith(".in"))!;
 const id = inName.slice(0, -3);
-const buf = readFileSync(`/input/${inName}`);
+const buf = readFileSync(`${inputDir}/${inName}`);
 
 const counts = new Map<string, number>();
 let total = 0;
@@ -45,9 +51,9 @@ while (start < n) {
 }
 
 const bestLine = bestCount > 0 ? buf.toString("utf8", bestStart, bestEnd) : "";
-mkdirSync("/output", { recursive: true });
+mkdirSync(outputDir, { recursive: true });
 writeFileSync(
-  `/output/${id}.out`,
+  `${outputDir}/${id}.out`,
   `${total}\n${counts.size}\n${bestLine} ${bestCount}\n`,
   "utf8",
 );
